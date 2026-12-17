@@ -1,0 +1,1349 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<!-- Segurança: só carrega código desta página e só conversa com o banco da clínica -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://qepbkwbmxdvejzhwgovw.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<link rel="icon" type="image/png" href="logo-mark.png">
+<title>Centro Médico Harmonia — Sistemas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0f3b5c; --navy-2:#12324a; --blue:#1d64a6; --blue-soft:#e3eef9;
+    --green:#6fa51a; --green-2:#5f8f14; --green-soft:#eef6e0;
+    --bg:#f4f7fb; --card:#ffffff; --line:#e4eaf1; --muted:#6b7c8d; --text:#12324a;
+    --radius:16px; --sidebar:248px; --topbar:64px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:Montserrat,"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);
+       display:flex;-webkit-font-smoothing:antialiased;user-select:none}
+  button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  input,textarea{font:inherit;color:inherit;user-select:text}
+  svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+  /* ---------- Sidebar ---------- */
+  aside{width:var(--sidebar);flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;height:100%}
+  .brand{padding:28px 20px 20px;text-align:center;border-bottom:1px solid var(--line);margin:0 16px}
+  .brand-tag{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.6}
+  .brand img.brand-logo{display:block;width:100%;max-width:200px;max-height:64px;object-fit:contain;margin:0 auto}
+  nav{flex:1;overflow:auto;padding:18px 16px}
+  .nav-label{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--muted);margin:6px 12px 10px}
+  .nav-label + .nav-item{margin-top:0}
+  .nav-group{margin-bottom:22px}
+  .nav-item{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border-radius:10px;
+            font-size:14px;font-weight:500;color:#3a5266;text-align:left;margin-bottom:2px;transition:background .15s}
+  .nav-item:hover{background:#f1f5f9}
+  .nav-item.active{background:var(--blue-soft);color:var(--navy);font-weight:600}
+  .nav-item .name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft);flex:none}
+  .side-foot{border-top:1px solid var(--line);margin:0 16px;padding:14px 4px 18px;font-size:11.5px;color:var(--muted);line-height:1.5}
+  .side-foot div{display:flex;align-items:center;gap:6px}
+  .side-foot svg.i{width:14px;height:14px}
+
+  /* ---------- Modo usuário: só os botões dos sistemas ---------- */
+  body.user-mode .admin-only{display:none !important}
+  body:not(.user-mode) .user-only{display:none !important}
+  body.web-mode .desktop-only{display:none !important}
+  body:not(.web-mode) .web-only{display:none !important}
+  .badge{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--green-2);background:var(--green-soft);padding:4px 8px;border-radius:6px;flex:none}
+
+  /* ---------- Abertura / login do Admin ---------- */
+  #login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;overflow:hidden;
+         background:radial-gradient(1200px 600px at 15% 110%,#1d64a6 0%,transparent 60%),linear-gradient(135deg,#0f3b5c 0%,#0b2e48 100%);
+         transition:opacity .25s}
+  #login.hide{opacity:0;pointer-events:none}
+  #login .swoosh{position:absolute;right:-20px;top:-20px;height:320px}
+  #login .swoosh2{position:absolute;left:-40px;bottom:-60px;height:260px;transform:rotate(180deg);opacity:.55}
+  .login-card{position:relative;background:#fff;border-radius:24px;width:420px;max-width:calc(100% - 40px);padding:38px 38px 30px;
+              box-shadow:0 30px 80px rgba(0,0,0,.35)}
+  .login-card .logo{display:block;width:240px;max-width:100%;margin:0 auto 6px}
+  .login-card .tag{text-align:center;font-size:12px;color:var(--muted);margin-bottom:26px}
+  .login-card .eyebrow{text-align:center}
+  .login-card h1{text-align:center;font-size:22px;margin:6px 0 22px}
+  .login-card .field{margin-bottom:14px}
+  .login-card .pw{position:relative}
+  .login-card .pw input{padding-right:44px}
+  .login-card .pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+  .login-card .pw button:hover{background:#f0f4f8;color:var(--navy)}
+  .login-card .go{width:100%;justify-content:center;height:46px;margin-top:6px;font-size:14px}
+  .login-card .msg{min-height:20px;font-size:12.5px;color:#b42318;text-align:center;margin-top:12px}
+  .login-card .foot{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .login-card .foot svg.i{width:14px;height:14px}
+  #login.boot .login-card form,#login.boot .login-card .eyebrow,#login.boot .login-card h1,#login.boot .login-card .foot{display:none}
+  #login.boot .login-card .tag{margin-bottom:0}
+  .shake{animation:shake .35s}
+  @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+  /* ---------- Usuários (banco de dados) ---------- */
+  body:not(.is-master) .master-only{display:none !important}
+  .u-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .u-row.off{background:#fafbfc}
+  .u-row.off .u-av{background:#c5cfd9}
+  .u-av{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--navy))}
+  .u-info{flex:1;min-width:0}
+  .u-info b{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--navy)}
+  .u-info span{display:block;font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tag{font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 7px;border-radius:6px;text-transform:uppercase}
+  .tag.master{background:var(--green-soft);color:var(--green-2)}
+  .tag.adm{background:var(--blue-soft);color:var(--blue)}
+  .tag.off{background:#fdecec;color:#b42318}
+  .tag.eu{background:#eef1f5;color:#4a6175}
+  .u-row .icon-btn{width:32px;height:32px}
+  .field select{width:100%;border:1px solid #d6e0ea;border-radius:10px;padding:11px 13px;font-size:13.5px;outline:none;background:#fff;font:inherit}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .user .who{line-height:1.25}
+  #b-logout{margin-left:2px}
+
+  /* ---------- Atualizações ---------- */
+  #update-bar{display:none;flex:none;align-items:center;gap:12px;padding:10px 20px;background:#fff7e8;border-bottom:1px solid #f6dcb0;color:#7a4a06;font-size:13px}
+  #update-bar.show{display:flex}
+  #update-bar svg.i{color:#d17b0a}
+  #update-bar .txt{flex:1}
+  #update-bar b{font-weight:700}
+  #update-bar .btn{height:34px;padding:0 14px;font-size:12.5px}
+  #update-bar .bar{width:180px;height:6px;border-radius:6px;background:#f3e2c4;overflow:hidden;display:none}
+  #update-bar .bar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+  #update-bar.busy .bar{display:block}
+  #update-bar.busy .btn{display:none}
+  .outdated{color:#c2410c;font-weight:600}
+  .opt{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+  .opt .tile{width:44px;height:44px;border-radius:12px;flex:none}
+  .opt .body{flex:1}
+  .opt h3{font-size:15px;color:var(--navy);margin-bottom:4px}
+  .opt p{font-size:12.5px;color:var(--muted);line-height:1.55}
+  .opt .meta{font-size:12px;color:var(--navy);margin-top:8px}
+  .opt .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .status-line{font-size:12.5px;margin-top:10px;min-height:18px}
+  .status-line.ok{color:var(--green-2)}
+  .status-line.err{color:#b42318}
+  ol.steps{font-size:12.5px;color:var(--muted);line-height:1.7;padding-left:18px;margin:4px 0 16px;background:#f7f9fc;border-radius:12px;padding:12px 14px 12px 32px}
+  ol.steps b{color:var(--navy)}
+  .btn:disabled{opacity:.5;cursor:default}
+
+  /* ---------- Menu recolhido (enquanto um sistema está em uso) ---------- */
+  aside{transition:width .18s ease}
+  .brand-mini{display:none}
+  body.collapsed aside{width:72px}
+  body.collapsed .brand{padding:16px 0 14px;margin:0 12px}
+  body.collapsed .brand > :not(.brand-mini){display:none}
+  body.collapsed .brand-mini{display:block;width:40px;height:40px;margin:0 auto}
+  body.collapsed nav{padding:14px 12px;overflow-x:hidden}
+  body.collapsed .nav-label{font-size:0;height:1px;background:var(--line);margin:4px 6px 12px}
+  body.collapsed .nav-group{margin-bottom:12px}
+  body.collapsed .nav-item{justify-content:center;padding:11px 0;position:relative}
+  body.collapsed .nav-item .name{display:none}
+  body.collapsed .nav-item .dot{position:absolute;top:7px;right:9px;width:7px;height:7px;box-shadow:0 0 0 2px #fff}
+  body.collapsed .side-foot{margin:0 12px;padding:14px 0 18px;display:flex;justify-content:center}
+  body.collapsed .side-foot > div:not(#foot-shield){display:none}
+  body.collapsed #foot-shield{font-size:0;gap:0}
+  body.collapsed #foot-shield svg.i{width:18px;height:18px}
+
+  /* ---------- Main ---------- */
+  main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
+  header{height:var(--topbar);flex:none;background:#fff;border-bottom:1px solid var(--line);
+         display:flex;align-items:center;padding:0 20px 0 16px;gap:12px;position:relative}
+  .tabs{flex:1;display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden}
+  .tab{display:flex;align-items:center;gap:8px;height:38px;padding:0 10px 0 12px;border-radius:10px;font-size:13px;
+       font-weight:500;color:#4a6175;max-width:220px;min-width:0;border:1px solid transparent;flex:none}
+  .tab:hover{background:#f3f6fa}
+  .tab.active{background:var(--blue-soft);color:var(--navy);font-weight:600;border-color:#cfe0f2}
+  .tab .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tab .x{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;color:#7d8fa0}
+  .tab .x:hover{background:#d5e4f3;color:var(--navy)}
+  .tab .x svg.i{width:14px;height:14px}
+  .tab .ic{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none}
+  .tab .ic svg.i{width:14px;height:14px}
+  .sep{width:1px;height:26px;background:var(--line);flex:none}
+  .navbtns{display:flex;gap:4px}
+  .navbtns[hidden]{display:none}
+  .icon-btn{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;color:#45607a}
+  .icon-btn:hover:not(:disabled){background:#f0f4f8;color:var(--navy)}
+  .icon-btn:disabled{opacity:.35;cursor:default}
+  .user{display:flex;align-items:center;gap:10px;flex:none;padding-left:4px}
+  .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--navy));color:#fff;
+          display:grid;place-items:center;font-weight:700;font-size:14px}
+  .user .hi{font-size:13px;font-weight:700;color:var(--navy)}
+  .user .date{font-size:11px;color:var(--muted);margin-top:2px}
+  .progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--green);opacity:0;transition:width .6s ease,opacity .3s}
+  .progress.on{opacity:1;width:70%}
+  .progress.done{opacity:0;width:100%}
+
+  #content{flex:1;position:relative;min-height:0}
+  #home{position:absolute;inset:0;overflow:auto;padding:32px 40px 48px}
+  #viewport{position:absolute;inset:0;background:#fff;display:none}
+  #viewport.show{display:block}
+  .vp-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+  .spinner{width:34px;height:34px;border:3px solid var(--blue-soft);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Home ---------- */
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+  .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.6px;color:var(--green);text-transform:uppercase}
+  h1{font-size:28px;font-weight:700;color:var(--navy);margin:8px 0 6px}
+  .sub{font-size:13.5px;color:var(--muted)}
+  .actions{display:flex;gap:10px}
+  .btn{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;font-size:13.5px;font-weight:600}
+  .btn-out{background:#fff;border:1px solid var(--line);color:var(--navy)}
+  .btn-out:hover{border-color:#c9d6e3;background:#fafcfe}
+  .btn-green{background:var(--green);color:#fff;box-shadow:0 4px 12px rgba(111,165,26,.25)}
+  .btn-green:hover{background:var(--green-2)}
+  .btn-danger{background:#fff;border:1px solid #f1d2d2;color:#b42318}
+  .btn-danger:hover{background:#fef3f2}
+
+  .hero{position:relative;overflow:hidden;background:var(--navy);border-radius:20px;color:#fff;padding:30px 34px;margin-bottom:30px;
+        display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:150px}
+  .hero .swoosh{position:absolute;right:-10px;top:-10px;height:190px;pointer-events:none}
+  .hero-txt{position:relative;max-width:640px}
+  .hero-title{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;letter-spacing:.3px}
+  .hero-title:before,.hero-title:after{content:"";width:46px;height:2px;background:var(--green);border-radius:2px}
+  .hero p{font-size:13.5px;color:#c9d8e6;margin-top:10px;line-height:1.6}
+  .stats{position:relative;display:flex;gap:12px;margin-right:150px}
+  .stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:14px 18px;min-width:120px}
+  .stat b{display:block;font-size:26px;font-weight:800}
+  .stat span{font-size:11.5px;color:#c9d8e6;letter-spacing:.4px}
+
+  .section-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px}
+  .section-title .count{font-size:11px;color:var(--muted);font-weight:600;background:#eaf0f6;padding:3px 8px;border-radius:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;
+        text-align:left;transition:transform .15s,box-shadow .15s,border-color .15s;position:relative;min-height:200px}
+  .card:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(15,59,92,.09);border-color:#d3e0ec}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between}
+  .tile{width:48px;height:48px;border-radius:13px;display:grid;place-items:center}
+  .tile svg.i{width:24px;height:24px}
+  .c-verde{background:var(--green-soft);color:var(--green-2)}
+  .c-azul{background:var(--blue-soft);color:var(--blue)}
+  .c-marinho{background:#e4eaf0;color:var(--navy)}
+  .pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:6px}
+  .pill.open{background:var(--green-soft);color:var(--green-2)}
+  .pill.cfg{background:#fff4e5;color:#b25e09}
+  .card h3{font-size:16px;font-weight:700;color:var(--navy);margin:18px 0 6px}
+  .card p{font-size:12.5px;color:var(--muted);line-height:1.55;flex:1}
+  .card .host{font-size:11.5px;color:#90a0b0;margin-top:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card .go{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);
+            font-size:13px;font-weight:600;color:var(--green-2)}
+  .card .go svg.i{transition:transform .15s}
+  .card:hover .go svg.i{transform:translateX(3px)}
+  .card.add{border:1.5px dashed #c8d6e4;background:transparent;align-items:center;justify-content:center;color:var(--muted);gap:10px;font-size:13.5px;font-weight:600}
+  .card.add:hover{border-color:var(--green);color:var(--green-2);background:#fbfdf7}
+  .card.add .tile{background:#fff;border:1px solid var(--line)}
+
+  /* ---------- Modal ---------- */
+  .modal-bg{position:fixed;inset:0;background:rgba(15,40,62,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:30px}
+  .modal-bg.show{display:flex}
+  .modal{background:#fff;border-radius:20px;width:640px;max-width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:0 30px 80px rgba(0,0,0,.25)}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;padding:22px 26px;border-bottom:1px solid var(--line)}
+  .modal-head h2{font-size:18px;color:var(--navy);font-weight:700}
+  .modal-head .eyebrow{margin-bottom:4px}
+  .modal-body{padding:22px 26px;overflow:auto}
+  .modal-foot{display:flex;justify-content:space-between;gap:10px;padding:16px 26px;border-top:1px solid var(--line)}
+  .modal-foot .right{display:flex;gap:10px;margin-left:auto}
+  label.f{display:block;font-size:12.5px;font-weight:600;color:var(--navy);margin:0 0 7px}
+  .field{margin-bottom:16px}
+  .field input,.field textarea{width:100%;border:1px solid #d6e0ea;border-radius:10px;padding:11px 13px;font-size:13.5px;outline:none;background:#fff}
+  .field textarea{resize:vertical;min-height:64px}
+  .field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+  .hint{font-size:11.5px;color:var(--muted);margin-top:6px}
+  .err{color:#b42318}
+  .icons{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+  .icons button{height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;color:#4a6175}
+  .icons button.sel{border-color:var(--blue);background:var(--blue-soft);color:var(--navy)}
+  .colors{display:flex;gap:10px}
+  .colors button{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:500}
+  .colors button.sel{border-color:var(--blue);background:var(--blue-soft)}
+  .colors i{width:16px;height:16px;border-radius:5px;display:block}
+  .list-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+  .list-row .tile{width:40px;height:40px;border-radius:11px}
+  .list-row .tile svg.i{width:20px;height:20px}
+  .list-row .info{flex:1;min-width:0}
+  .list-row .info b{font-size:14px;color:var(--navy);display:block}
+  .list-row .info span{font-size:12px;color:var(--muted);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .list-row .icon-btn{width:32px;height:32px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;font-size:13px;font-weight:500;
+         padding:12px 18px;border-radius:12px;opacity:0;transition:all .25s;z-index:60;display:flex;align-items:center;gap:8px;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#cfd9e3;border-radius:10px;border:3px solid transparent;background-clip:content-box}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand" id="brand"></div>
+  <nav>
+    <div class="nav-group">
+      <div class="nav-label">INÍCIO</div>
+      <button class="nav-item" id="nav-home"></button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">SISTEMAS</div>
+      <div id="nav-systems"></div>
+    </div>
+    <div class="nav-group admin-only">
+      <div class="nav-label">ADMINISTRAÇÃO</div>
+      <button class="nav-item" id="nav-manage"></button>
+      <button class="nav-item desktop-only" id="nav-export"></button>
+      <button class="nav-item desktop-only" id="nav-pub"></button>
+      <button class="nav-item master-only" id="nav-users"></button>
+    </div>
+  </nav>
+  <div class="side-foot">
+    <div id="foot-shield"></div>
+    <div>Centro Médico Harmonia</div>
+    <div class="user-only" id="foot-version"></div>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <button class="icon-btn" id="b-side" title="Recolher menu"></button>
+    <div class="sep"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="navbtns" id="navbtns" hidden>
+      <button class="icon-btn" id="b-back" title="Voltar"></button>
+      <button class="icon-btn" id="b-fwd" title="Avançar"></button>
+      <button class="icon-btn" id="b-reload" title="Recarregar (F5)"></button>
+      <button class="icon-btn" id="b-start" title="Voltar à página inicial do sistema"></button>
+      <button class="icon-btn" id="b-zout" title="Diminuir zoom"></button>
+      <button class="icon-btn" id="b-zin" title="Aumentar zoom"></button>
+    </div>
+    <div class="sep admin-only"></div>
+    <span class="badge admin-only" title="Este é o launcher de administração">ADMINISTRAÇÃO</span>
+    <div class="user admin-only">
+      <div class="avatar" id="avatar">H</div>
+      <div class="who"><div class="hi" id="hi">Bom dia</div><div class="date" id="date"></div></div>
+      <button class="icon-btn" id="b-logout" title="Sair do Admin"></button>
+    </div>
+    <div class="progress" id="progress"></div>
+  </header>
+
+  <div id="update-bar">
+    <span id="ub-icon"></span>
+    <div class="txt" id="ub-text"></div>
+    <div class="bar"><i id="ub-pct"></i></div>
+    <button class="btn btn-green" id="ub-go">Atualizar agora</button>
+  </div>
+
+  <div id="content">
+    <div id="home">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Cuidado em cada atendimento</div>
+          <h1>Sistemas da clínica</h1>
+          <div class="sub">Acesse cada sistema em um só lugar, com segurança e sem precisar abrir o navegador.</div>
+        </div>
+        <div class="actions admin-only">
+          <button class="btn btn-out" id="h-manage"></button>
+          <button class="btn btn-green" id="h-add"></button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <svg class="swoosh" viewBox="0 0 260 190" aria-hidden="true">
+          <path d="M40 -10 C 120 40, 170 90, 270 200 L 270 -10 Z" fill="#1d64a6" opacity=".55"/>
+          <path d="M95 -10 C 170 35, 215 80, 270 140 L 270 -10 Z" fill="#ffffff" opacity=".95"/>
+          <path d="M150 -10 C 205 25, 240 55, 270 85 L 270 -10 Z" fill="#6fa51a"/>
+        </svg>
+        <div class="hero-txt">
+          <div class="hero-title">ACESSO AOS SISTEMAS</div>
+          <p>Cada sistema abre aqui dentro, em abas, com o login salvo neste computador. Use as abas no topo para alternar entre eles.</p>
+        </div>
+        <div class="stats">
+          <div class="stat"><b id="st-total">0</b><span>SISTEMAS</span></div>
+          <div class="stat"><b id="st-open">0</b><span>ABERTOS AGORA</span></div>
+        </div>
+      </div>
+
+      <div class="section-title">Seus sistemas <span class="count" id="count"></span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="viewport">
+      <div class="vp-loading"><div><div class="spinner"></div>Carregando sistema…</div></div>
+    </div>
+  </div>
+</main>
+
+<!-- Modal: gerenciar sistemas -->
+<div class="modal-bg" id="m-list">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow">Administração</div><h2>Gerenciar sistemas</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body" id="list-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-out desktop-only" id="l-export"></button>
+      <div class="right">
+        <button class="btn btn-out" data-close>Fechar</button>
+        <button class="btn btn-green" id="l-add"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: editar sistema -->
+<div class="modal-bg" id="m-edit">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow" id="e-eyebrow">Novo sistema</div><h2 id="e-title">Adicionar sistema</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="f" for="e-nome">Nome do sistema *</label><input id="e-nome" maxlength="40" placeholder="Ex.: Fichas de Frequência"></div>
+      <div class="field"><label class="f" for="e-url">Link de acesso *</label><input id="e-url" placeholder="https://sistema.suaclinica.com.br"><div class="hint" id="e-url-hint">O mesmo endereço que vocês usam hoje no navegador.</div></div>
+      <div class="field"><label class="f" for="e-desc">Descrição</label><textarea id="e-desc" maxlength="120" placeholder="Para que serve este sistema"></textarea></div>
+      <div class="field"><label class="f">Ícone</label><div class="icons" id="e-icons"></div></div>
+      <div class="field"><label class="f">Cor</label><div class="colors" id="e-colors"></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger" id="e-del"></button>
+      <div class="right">
+        <button class="btn btn-out" data-close>Cancelar</button>
+        <button class="btn btn-green" id="e-save"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: exportar / publicar (Admin) -->
+<div class="modal-bg" id="m-export">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow">Administração</div><h2>Exportar para usuários</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <div class="opt">
+        <div class="tile c-verde" id="x-ic1"></div>
+        <div class="body">
+          <h3>Publicar atualização para a equipe</h3>
+          <p>Envia a versão atual para o GitHub. Os launchers da equipe recebem o aviso em até 5 minutos e se atualizam com um clique.</p>
+          <div class="meta" id="x-meta"></div>
+          <div class="acts">
+            <button class="btn btn-green" id="x-publish"></button>
+            <button class="btn btn-out" id="x-config">Configurar GitHub</button>
+          </div>
+          <div class="status-line" id="x-status"></div>
+        </div>
+      </div>
+      <div class="opt">
+        <div class="tile c-azul" id="x-ic2"></div>
+        <div class="body">
+          <h3>Salvar instalador (.exe)</h3>
+          <p>Para instalar num computador novo. O arquivo já vem com a lista atual e ligado às atualizações automáticas.</p>
+          <div class="acts"><button class="btn btn-out" id="x-save"></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: configurar GitHub (Admin) -->
+<div class="modal-bg" id="m-pub">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="eyebrow">Atualizações automáticas</div><h2>Configurar GitHub</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <ol class="steps">
+        <li>No GitHub, crie um repositório <b>público</b> (ex.: <b>harmonia-launcher</b>) marcando <b>Add a README file</b>.</li>
+        <li>Em Settings → Developer settings → <b>Fine-grained tokens</b>, gere um token só para esse repositório com a permissão <b>Contents: Read and write</b>.</li>
+        <li>Cole abaixo o repositório e o token. O token fica guardado criptografado neste computador.</li>
+      </ol>
+      <div class="field"><label class="f" for="p-repo">Repositório *</label><input id="p-repo" placeholder="usuario/harmonia-launcher"></div>
+      <div class="field"><label class="f" for="p-token">Token do GitHub *</label><input id="p-token" type="password" autocomplete="off" placeholder="github_pat_…"><div class="hint" id="p-token-hint"></div></div>
+      <div class="status-line" id="p-status"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-out" id="p-test">Testar conexão</button>
+      <div class="right">
+        <button class="btn btn-out" data-close>Fechar</button>
+        <button class="btn btn-green" id="p-save"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: atualização disponível (equipe) -->
+<div class="modal-bg" id="m-update">
+  <div class="modal" style="width:500px">
+    <div class="modal-head">
+      <div><div class="eyebrow">Atualização disponível</div><h2>Nova versão do launcher</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <p class="sub" style="font-size:14px;color:var(--text);line-height:1.6">Seu launcher está <b class="outdated">desatualizado</b>. A versão de <b id="u-rotulo"></b> já está disponível, com as últimas alterações nos sistemas da clínica.</p>
+      <p class="sub" style="margin-top:12px;line-height:1.6">A atualização leva poucos segundos: o launcher reinicia sozinho e os logins continuam salvos.</p>
+    </div>
+    <div class="modal-foot">
+      <div class="right">
+        <button class="btn btn-out" data-close>Agora não</button>
+        <button class="btn btn-green" id="u-go"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: usuários do Admin (master) -->
+<div class="modal-bg" id="m-users">
+  <div class="modal" style="width:680px">
+    <div class="modal-head">
+      <div><div class="eyebrow">Administração · banco de dados</div><h2>Usuários do Admin</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body" id="users-body"></div>
+    <div class="modal-foot">
+      <div class="status-line" id="users-status" style="margin:0;align-self:center"></div>
+      <div class="right">
+        <button class="btn btn-out" data-close>Fechar</button>
+        <button class="btn btn-green" id="u-new"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: criar / editar usuário -->
+<div class="modal-bg" id="m-uedit">
+  <div class="modal" style="width:520px">
+    <div class="modal-head">
+      <div><div class="eyebrow" id="ue-eyebrow">Novo usuário</div><h2 id="ue-title">Adicionar usuário</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="f" for="ue-nome">Nome completo *</label><input id="ue-nome" maxlength="80" placeholder="Ex.: Maria Souza"></div>
+      <div class="two">
+        <div class="field"><label class="f" for="ue-usuario">Usuário (login) *</label><input id="ue-usuario" maxlength="32" spellcheck="false" placeholder="maria.souza"></div>
+        <div class="field"><label class="f" for="ue-papel">Papel *</label>
+          <select id="ue-papel"><option value="administrador">Administrador</option><option value="master">Master</option></select></div>
+      </div>
+      <div class="hint" id="ue-hint" style="margin:-6px 0 14px">Letras minúsculas, números, ponto, hífen ou sublinhado (3 a 32).</div>
+      <div class="two" id="ue-senhas">
+        <div class="field"><label class="f" for="ue-senha">Senha *</label><input id="ue-senha" type="password" autocomplete="new-password"></div>
+        <div class="field"><label class="f" for="ue-senha2">Confirmar senha *</label><input id="ue-senha2" type="password" autocomplete="new-password"></div>
+      </div>
+      <div class="hint" id="ue-papel-hint">Master: gerencia usuários e tudo do Admin. Administrador: usa o Admin, sem gerenciar usuários.</div>
+      <div class="status-line" id="ue-status"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="right">
+        <button class="btn btn-out" data-close>Cancelar</button>
+        <button class="btn btn-green" id="ue-save"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: trocar senha -->
+<div class="modal-bg" id="m-upass">
+  <div class="modal" style="width:460px">
+    <div class="modal-head">
+      <div><div class="eyebrow">Segurança</div><h2 id="up-title">Trocar senha</h2></div>
+      <button class="icon-btn" data-close></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="f" for="up-senha">Nova senha *</label><input id="up-senha" type="password" autocomplete="new-password"></div>
+      <div class="field"><label class="f" for="up-senha2">Confirmar nova senha *</label><input id="up-senha2" type="password" autocomplete="new-password"></div>
+      <div class="hint">Mínimo de 8 caracteres.</div>
+      <div class="status-line" id="up-status"></div>
+    </div>
+    <div class="modal-foot">
+      <div class="right">
+        <button class="btn btn-out" data-close>Cancelar</button>
+        <button class="btn btn-green" id="up-save"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Abertura e login do Admin (no launcher da equipe some sozinha) -->
+<div id="login" class="boot">
+  <svg class="swoosh" viewBox="0 0 260 190" aria-hidden="true">
+    <path d="M40 -10 C 120 40, 170 90, 270 200 L 270 -10 Z" fill="#1d64a6" opacity=".55"/>
+    <path d="M95 -10 C 170 35, 215 80, 270 140 L 270 -10 Z" fill="#ffffff" opacity=".9"/>
+    <path d="M150 -10 C 205 25, 240 55, 270 85 L 270 -10 Z" fill="#6fa51a"/>
+  </svg>
+  <svg class="swoosh2" viewBox="0 0 260 190" aria-hidden="true">
+    <path d="M40 -10 C 120 40, 170 90, 270 200 L 270 -10 Z" fill="#1d64a6"/>
+    <path d="M150 -10 C 205 25, 240 55, 270 85 L 270 -10 Z" fill="#6fa51a"/>
+  </svg>
+  <div class="login-card" id="login-card">
+    <img class="logo" id="login-logo" src="logo-full.png" alt="Centro Médico Harmonia">
+    <div class="tag">Cuidado, acolhimento e desenvolvimento</div>
+    <div class="eyebrow">Acesso administrativo</div>
+    <h1>Entrar no Admin</h1>
+    <form id="login-form" autocomplete="off">
+      <div class="field"><label class="f" for="l-user">Usuário</label><input id="l-user" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label class="f" for="l-pass">Senha</label>
+        <div class="pw"><input id="l-pass" type="password" autocomplete="off"><button type="button" id="l-eye" title="Mostrar senha"></button></div>
+      </div>
+      <button class="btn btn-green go" id="l-go" type="submit"></button>
+      <div class="msg" id="l-msg"></div>
+    </form>
+    <div class="foot" id="l-foot"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ICONS = {
+  clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  stethoscope:'<path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15v1a6 6 0 0 0 12 0v-4"/><circle cx="20" cy="10" r="2"/>',
+  users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  money:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/>',
+  folder:'<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  message:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  heart:'<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+  mail:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>',
+  pill:'<path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z"/><path d="m8.5 8.5 7 7"/>',
+  brain:'<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M12 5v13"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  grid:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>'
+};
+const UI = {
+  back:'<path d="M19 12H5M12 19l-7-7 7-7"/>', fwd:'<path d="M5 12h14M12 5l7 7-7 7"/>',
+  reload:'<path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/>', home:'<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>', plus:'<path d="M12 5v14M5 12h14"/>', arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  sliders:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+  export:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/>',
+  cloud:'<path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.3 12.5 3.5 3.5 0 0 0 6.5 19z"/><path d="m9 14 3-3 3 3M12 11v7"/>',
+  alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+  logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+  key:'<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
+  ban:'<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  unlock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  panel:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>',
+  up:'<path d="m18 15-6-6-6 6"/>', down:'<path d="m6 9 6 6 6-6"/>', check:'<path d="M20 6 9 17l-5-5"/>',
+  zin:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>', zout:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/>'
+};
+const COLORS = {verde:'Verde', azul:'Azul', marinho:'Azul-marinho'};
+const COLOR_HEX = {verde:'#6fa51a', azul:'#1d64a6', marinho:'#0f3b5c'};
+const svg = (p) => `<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
+const ico = (k) => svg(ICONS[k] || ICONS.globe);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (id) => document.getElementById(id);
+
+// ---------- Ponte com o .exe ----------
+const host = window.chrome && window.chrome.webview;
+// Versão web (navegador, ex.: MacBook): a ponte Web faz o papel do programa do Windows.
+const webMode = !host && /^https?:$/.test(location.protocol);
+const post = (m) => host ? host.postMessage(m) : webMode ? Web.recebe(m) : console.log('[launcher]', m);
+
+let sistemas = [];
+const open = new Map();   // id -> {title, url, loading, canBack, canForward}
+let active = null;
+let userName = '';
+let userMode = false;   // .exe exportado para a equipe: só abre sistemas, nada de edição
+const visiveis = () => userMode ? sistemas.filter(s => s.url) : sistemas;
+
+function renderBrand(customLogo){
+  // Logomarca oficial (logo-full.png / logo-mark.png vêm embutidas no .exe; um logo.png ao lado do .exe substitui a completa)
+  const full = customLogo ? `logo.png?${Date.now()}` : 'logo-full.png';
+  $('brand').innerHTML = `<img class="brand-mini" src="logo-mark.png" alt="Centro Médico Harmonia">
+    <img class="brand-logo" src="${full}" alt="Centro Médico Harmonia">
+    <div class="brand-tag">Cuidado, acolhimento e<br>desenvolvimento</div>`;
+}
+
+function renderStatic(){
+  $('nav-home').innerHTML = svg(ICONS.grid) + '<span class="name">Painel</span>';
+  $('nav-home').title = 'Painel';
+  $('nav-manage').innerHTML = svg(UI.sliders) + '<span class="name">Gerenciar sistemas</span>';
+  $('nav-manage').title = 'Gerenciar sistemas';
+  $('nav-export').innerHTML = svg(UI.export) + '<span class="name">Exportar para usuários</span>';
+  $('nav-export').title = 'Exportar launcher atualizado para os usuários';
+  $('l-export').innerHTML = svg(UI.export) + 'Exportar para usuários';
+  $('nav-pub').innerHTML = svg(UI.cloud) + '<span class="name">Atualizações (GitHub)</span>';
+  $('nav-pub').title = 'Configurar as atualizações automáticas';
+  $('x-ic1').innerHTML = svg(UI.cloud); $('x-ic2').innerHTML = svg(UI.export);
+  $('x-publish').innerHTML = svg(UI.cloud) + 'Publicar atualização';
+  $('x-save').innerHTML = svg(UI.export) + 'Salvar .exe';
+  $('p-save').innerHTML = svg(UI.check) + 'Salvar';
+  $('u-go').innerHTML = svg(UI.reload) + 'Atualizar agora';
+  $('foot-shield').innerHTML = svg(UI.shield) + 'Ambiente seguro da equipe';
+  $('foot-shield').title = 'Ambiente seguro da equipe';
+  $('b-side').innerHTML = svg(UI.panel);
+  $('b-back').innerHTML = svg(UI.back); $('b-fwd').innerHTML = svg(UI.fwd);
+  $('b-reload').innerHTML = svg(UI.reload); $('b-start').innerHTML = svg(UI.home);
+  $('b-zin').innerHTML = svg(UI.zin); $('b-zout').innerHTML = svg(UI.zout);
+  $('h-manage').innerHTML = svg(UI.sliders) + 'Gerenciar sistemas';
+  $('h-add').innerHTML = svg(UI.plus) + 'Adicionar sistema';
+  $('l-add').innerHTML = svg(UI.plus) + 'Adicionar sistema';
+  $('e-del').innerHTML = svg(UI.trash) + 'Excluir';
+  $('e-save').innerHTML = svg(UI.check) + 'Salvar sistema';
+  document.querySelectorAll('[data-close]').forEach(b => { if (!b.textContent.trim()) b.innerHTML = svg(UI.x); });
+}
+
+function hostOf(url){ try { return new URL(url).host; } catch { return ''; } }
+
+// Menu lateral: recolhe sozinho quando um sistema está na tela e volta no Início.
+// O botão do topo inverte isso até a próxima troca entre Início e sistema.
+let sideOverride = null, lastMode = null;
+function applySidebar(){
+  const mode = active ? 'system' : 'home';
+  if (mode !== lastMode){ sideOverride = null; lastMode = mode; }
+  const collapsed = sideOverride !== null ? sideOverride : mode === 'system';
+  document.body.classList.toggle('collapsed', collapsed);
+  $('b-side').title = collapsed ? 'Expandir menu' : 'Recolher menu';
+}
+$('b-side').onclick = () => {
+  sideOverride = !document.body.classList.contains('collapsed');
+  applySidebar();
+};
+$('sidebar').addEventListener('transitionend', () => { lastBounds = ''; sendBounds(); });
+
+function render(){
+  applySidebar();
+  // Sidebar
+  $('nav-home').classList.toggle('active', active === null);
+  $('nav-systems').innerHTML = visiveis().map(s => `
+    <button class="nav-item ${active === s.id ? 'active' : ''}" data-open="${esc(s.id)}" title="${esc(s.nome)}">
+      ${ico(s.icone)}<span class="name">${esc(s.nome)}</span>${open.has(s.id) ? '<span class="dot"></span>' : ''}
+    </button>`).join('') || '<div class="hint" style="padding:0 12px">Nenhum sistema cadastrado.</div>';
+
+  // Abas
+  const tabs = [`<button class="tab ${active === null ? 'active' : ''}" data-home>${svg(ICONS.grid)}<span class="lbl">Início</span></button>`];
+  for (const [id] of open){
+    const s = sistemas.find(x => x.id === id); if (!s) continue;
+    tabs.push(`<div class="tab ${active === id ? 'active' : ''}" data-open="${esc(id)}" role="button">
+      <span class="ic c-${esc(s.cor)}">${ico(s.icone)}</span><span class="lbl">${esc(s.nome)}</span>
+      <button class="x" data-close-sys="${esc(id)}" title="Fechar ${esc(s.nome)}">${svg(UI.x)}</button></div>`);
+  }
+  $('tabs').innerHTML = tabs.join('');
+
+  // Barra de navegação do sistema ativo
+  const st = active && open.get(active);
+  $('navbtns').hidden = !st;
+  if (st){ $('b-back').disabled = !st.canBack; $('b-fwd').disabled = !st.canForward; }
+  const pr = $('progress');
+  pr.className = 'progress' + (st && st.loading ? ' on' : (st ? ' done' : ''));
+
+  // Início
+  $('home').style.visibility = active ? 'hidden' : 'visible';
+  $('viewport').classList.toggle('show', !!active);
+  $('st-total').textContent = visiveis().length;
+  $('st-open').textContent = open.size;
+  $('count').textContent = visiveis().length;
+  $('grid').innerHTML = visiveis().map(s => {
+    const pill = !s.url ? `<span class="pill cfg">Configurar link</span>` : open.has(s.id) ? `<span class="pill open"><span class="dot"></span>Aberto</span>` : '';
+    return `<button class="card" data-open="${esc(s.id)}">
+      <div class="card-top"><div class="tile c-${esc(s.cor)}">${ico(s.icone)}</div>${pill}</div>
+      <h3>${esc(s.nome)}</h3><p>${esc(s.descricao || '')}</p>
+      <div class="host">${esc(hostOf(s.url) || 'Link ainda não definido')}</div>
+      <div class="go">${s.url ? (open.has(s.id) ? 'Voltar ao sistema' : 'Abrir sistema') : 'Definir link de acesso'}${svg(UI.arrow)}</div>
+    </button>`; }).join('') + (userMode ? '' :
+    `<button class="card add" data-add><div class="tile">${svg(UI.plus)}</div>Adicionar sistema</button>`);
+
+  sendBounds();
+}
+
+// ---------- Ações ----------
+function openSystem(id){
+  const s = sistemas.find(x => x.id === id); if (!s) return;
+  if (!s.url){ openEditor(s); return; }
+  if (webMode){
+    // No navegador os sistemas abrem em uma nova aba (sites não permitem ser embutidos em outra página).
+    window.open(s.url, '_blank', 'noopener');
+    return;
+  }
+  if (!open.has(id)) open.set(id, {loading:true, canBack:false, canForward:false});
+  active = id;
+  render();
+  post({type:'open', id, url:s.url});
+}
+function goHome(){ active = null; render(); post({type:'home'}); }
+function closeSystem(id){
+  open.delete(id);
+  post({type:'close', id});
+  if (active === id){
+    const ids = [...open.keys()];
+    active = ids.length ? ids[ids.length - 1] : null;
+    if (active) post({type:'open', id:active, url:sistemas.find(x => x.id === active).url}); else post({type:'home'});
+  }
+  render();
+}
+
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('[data-close-sys]'); if (c){ e.stopPropagation(); closeSystem(c.dataset.closeSys); return; }
+  const o = e.target.closest('[data-open]'); if (o){ openSystem(o.dataset.open); return; }
+  if (e.target.closest('[data-home]')) { goHome(); return; }
+  if (e.target.closest('[data-add]')) { openEditor(null); return; }
+});
+$('nav-home').onclick = goHome;
+$('nav-manage').onclick = $('h-manage').onclick = openList;
+$('h-add').onclick = () => openEditor(null);
+$('l-add').onclick = () => { closeModal('m-list'); openEditor(null); };
+const nav = (action) => active && post({type:'nav', id:active, action, url:(sistemas.find(x => x.id === active) || {}).url});
+$('b-back').onclick = () => nav('back');
+$('b-fwd').onclick = () => nav('forward');
+$('b-reload').onclick = () => nav('reload');
+$('b-start').onclick = () => nav('start');
+$('b-zin').onclick = () => nav('zoomin');
+$('b-zout').onclick = () => nav('zoomout');
+
+// Atalhos (funcionam quando o foco está no launcher)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape'){ const m = document.querySelector('.modal-bg.show'); if (m) closeModal(m.id); }
+  if (e.ctrlKey && e.key.toLowerCase() === 'w' && active){ e.preventDefault(); closeSystem(active); }
+});
+
+// ---------- Área onde os sistemas são exibidos (em pixels reais da tela) ----------
+let lastBounds = '';
+function sendBounds(){
+  const r = $('content').getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const b = {type:'bounds', x:Math.round(r.left*d), y:Math.round(r.top*d), w:Math.round(r.width*d), h:Math.round(r.height*d)};
+  const k = JSON.stringify(b); if (k === lastBounds) return; lastBounds = k; post(b);
+}
+new ResizeObserver(sendBounds).observe($('content'));
+window.addEventListener('resize', sendBounds);
+
+// ---------- Modais ----------
+let modalCount = 0;
+function showModal(id){ const el = $(id); if (el.classList.contains('show')) return; el.classList.add('show'); if (++modalCount === 1) post({type:'overlay', on:true}); }
+function closeModal(id){ const el = $(id); if (!el.classList.contains('show')) return; el.classList.remove('show'); if (--modalCount === 0) post({type:'overlay', on:false}); }
+document.querySelectorAll('.modal-bg').forEach(bg => {
+  bg.addEventListener('mousedown', e => { if (e.target === bg) closeModal(bg.id); });
+  bg.querySelectorAll('[data-close]').forEach(b => b.onclick = () => closeModal(bg.id));
+});
+
+function openList(){
+  if (userMode) return;
+  renderList();
+  showModal('m-list');
+}
+function renderList(){
+  $('list-body').innerHTML = sistemas.map((s, i) => `
+    <div class="list-row">
+      <div class="tile c-${esc(s.cor)}">${ico(s.icone)}</div>
+      <div class="info"><b>${esc(s.nome)}</b><span>${esc(s.url || 'Link ainda não definido')}</span></div>
+      <button class="icon-btn" title="Mover para cima" ${i === 0 ? 'disabled' : ''} data-mv="${i}" data-dir="-1">${svg(UI.up)}</button>
+      <button class="icon-btn" title="Mover para baixo" ${i === sistemas.length - 1 ? 'disabled' : ''} data-mv="${i}" data-dir="1">${svg(UI.down)}</button>
+      <button class="icon-btn" title="Editar" data-ed="${i}">${svg(UI.edit)}</button>
+    </div>`).join('') || '<div class="sub">Nenhum sistema cadastrado ainda.</div>';
+  $('list-body').querySelectorAll('[data-mv]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.mv, j = i + (+b.dataset.dir);
+    [sistemas[i], sistemas[j]] = [sistemas[j], sistemas[i]];
+    save(); renderList(); render();
+  });
+  $('list-body').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => openEditor(sistemas[+b.dataset.ed]));
+}
+
+// ---------- Exportar / publicar o launcher dos usuários (Admin) ----------
+let exporting = false, publishing = false;
+let pub = {repo:'', temToken:false, ultima:''};
+function checkExportable(){
+  const comLink = sistemas.filter(s => s.url);
+  if (!comLink.length){ toast('Defina o link de pelo menos um sistema antes de exportar.'); return false; }
+  const semLink = sistemas.filter(s => !s.url);
+  return !semLink.length || confirm(`Estes sistemas ainda não têm link e não vão aparecer para os usuários:\n\n• ${semLink.map(s => s.nome).join('\n• ')}\n\nContinuar mesmo assim?`);
+}
+function renderExport(){
+  const ok = pub.repo && pub.temToken;
+  $('x-meta').innerHTML = ok
+    ? `Repositório: <b>${esc(pub.repo)}</b>${pub.ultima ? ` · última publicação: <b>${esc(pub.ultima)}</b>` : ' · nada publicado ainda'}`
+    : '<span class="err">GitHub ainda não configurado.</span>';
+  $('x-publish').disabled = !ok || publishing;
+  $('x-config').textContent = ok ? 'Alterar GitHub' : 'Configurar GitHub';
+}
+function openExport(){
+  if (userMode) return;
+  if (!publishing) { $('x-status').className = 'status-line'; $('x-status').textContent = ''; }
+  renderExport(); showModal('m-export');
+}
+$('nav-export').onclick = $('l-export').onclick = () => { closeModal('m-list'); openExport(); };
+$('x-save').onclick = () => {
+  if (exporting || !checkExportable()) return;
+  exporting = true; post({type:'export', sistemas});
+};
+$('x-publish').onclick = () => {
+  if (publishing || !checkExportable()) return;
+  publishing = true; renderExport();
+  $('x-status').className = 'status-line'; $('x-status').textContent = 'Preparando a versão…';
+  post({type:'publish', sistemas});
+};
+$('x-config').onclick = () => { closeModal('m-export'); openPub(); };
+
+function openPub(){
+  if (userMode) return;
+  $('p-repo').value = pub.repo || '';
+  $('p-token').value = '';
+  $('p-token-hint').textContent = pub.temToken ? 'Já existe um token salvo. Deixe em branco para mantê-lo.' : 'Começa com github_pat_.';
+  $('p-status').className = 'status-line'; $('p-status').textContent = '';
+  showModal('m-pub'); setTimeout(() => $('p-repo').focus(), 50);
+}
+$('nav-pub').onclick = openPub;
+function pubSend(type){
+  const repo = $('p-repo').value.trim();
+  if (!repo){ $('p-repo').focus(); return; }
+  if (!$('p-token').value.trim() && !pub.temToken){ $('p-token').focus(); return; }
+  $('p-status').className = 'status-line'; $('p-status').textContent = 'Conectando ao GitHub…';
+  $('p-test').disabled = $('p-save').disabled = true;
+  post({type, repo, token:$('p-token').value.trim()});
+}
+$('p-test').onclick = () => pubSend('pubTest');
+$('p-save').onclick = () => pubSend('pubSave');
+
+// ---------- Atualização disponível (equipe) ----------
+let updateInfo = null, updating = false, versaoAtual = '';
+function showUpdate(m){
+  updateInfo = m;
+  $('ub-icon').innerHTML = svg(UI.alert);
+  $('ub-text').innerHTML = `<b>Seu launcher está desatualizado.</b> A versão de ${esc(m.rotulo)} já está disponível.`;
+  $('update-bar').classList.add('show'); $('update-bar').classList.remove('busy');
+  $('u-rotulo').textContent = m.rotulo;
+  $('foot-version').innerHTML = `Versão de ${esc(versaoAtual)} · <span class="outdated">desatualizada</span>`;
+  showModal('m-update');
+}
+function startUpdate(){
+  if (!updateInfo || updating) return;
+  updating = true;
+  closeModal('m-update');
+  $('update-bar').classList.add('show', 'busy');
+  $('ub-text').innerHTML = '<b>Baixando a atualização…</b> Pode continuar usando os sistemas.';
+  $('ub-pct').style.width = '0%';
+  post({type:'doUpdate'});
+}
+$('ub-go').onclick = $('u-go').onclick = startUpdate;
+
+let editing = null, selIcon = 'globe', selColor = 'azul';
+function openEditor(s){
+  if (userMode) return;
+  editing = s;
+  $('e-eyebrow').textContent = s ? 'Editar sistema' : 'Novo sistema';
+  $('e-title').textContent = s ? s.nome : 'Adicionar sistema';
+  $('e-nome').value = s ? s.nome : '';
+  $('e-url').value = s ? s.url : '';
+  $('e-desc').value = s ? (s.descricao || '') : '';
+  $('e-del').style.visibility = s ? 'visible' : 'hidden';
+  $('e-url-hint').className = 'hint'; $('e-url-hint').textContent = 'O mesmo endereço que vocês usam hoje no navegador.';
+  selIcon = s ? s.icone : 'globe'; selColor = s ? s.cor : 'azul';
+  renderPickers();
+  showModal('m-edit');
+  setTimeout(() => (s && !s.url ? $('e-url') : $('e-nome')).focus(), 50);
+}
+function renderPickers(){
+  $('e-icons').innerHTML = Object.keys(ICONS).map(k => `<button class="${k === selIcon ? 'sel' : ''}" data-ic="${k}" title="${k}">${ico(k)}</button>`).join('');
+  $('e-colors').innerHTML = Object.keys(COLORS).map(k => `<button class="${k === selColor ? 'sel' : ''}" data-cl="${k}"><i style="background:${COLOR_HEX[k]}"></i>${COLORS[k]}</button>`).join('');
+  $('e-icons').querySelectorAll('button').forEach(b => b.onclick = () => { selIcon = b.dataset.ic; renderPickers(); });
+  $('e-colors').querySelectorAll('button').forEach(b => b.onclick = () => { selColor = b.dataset.cl; renderPickers(); });
+}
+function normalizeUrl(u){
+  u = u.trim(); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return x.hostname.includes('.') || x.hostname === 'localhost' ? x.href : null; } catch { return null; }
+}
+$('e-save').onclick = () => {
+  const nome = $('e-nome').value.trim();
+  const url = normalizeUrl($('e-url').value);
+  if (!nome){ $('e-nome').focus(); return; }
+  if (!url){ $('e-url-hint').className = 'hint err'; $('e-url-hint').textContent = 'Informe um link válido, por exemplo: https://sistema.suaclinica.com.br'; $('e-url').focus(); return; }
+  const data = {nome, url, descricao:$('e-desc').value.trim(), icone:selIcon, cor:selColor};
+  if (editing){
+    const urlChanged = editing.url !== url;
+    Object.assign(editing, data);
+    if (urlChanged && open.has(editing.id)) post({type:'nav', id:editing.id, action:'start', url});
+  } else {
+    sistemas.push({id:'s' + Date.now().toString(36), ...data});
+  }
+  save(); closeModal('m-edit'); if ($('m-list').classList.contains('show')) renderList(); render();
+  toast('Sistema salvo');
+};
+$('e-del').onclick = () => {
+  if (!editing) return;
+  if (!confirm(`Excluir o sistema "${editing.nome}" do launcher?`)) return;
+  if (open.has(editing.id)) closeSystem(editing.id);
+  sistemas = sistemas.filter(x => x !== editing);
+  save(); closeModal('m-edit'); if ($('m-list').classList.contains('show')) renderList(); render();
+  toast('Sistema excluído');
+};
+['e-nome','e-url','e-desc'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter' && id !== 'e-desc') $('e-save').click(); }));
+
+function save(){ if (!userMode) post({type:'save', sistemas}); }
+let toastT;
+function toast(msg, ms){ const t = $('toast'); t.innerHTML = svg(UI.check) + esc(msg); t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2200); }
+
+// ---------- Saudação ----------
+function tick(){
+  const now = new Date(), h = now.getHours();
+  const g = h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const base = perfil && perfil.nome ? perfil.nome.split(' ')[0] : userName;
+  const nome = base ? base.charAt(0).toUpperCase() + base.slice(1) : '';
+  $('hi').textContent = nome ? `${g}, ${nome}` : g;
+  $('avatar').textContent = (nome || 'H').charAt(0).toUpperCase();
+  let d = now.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long'});
+  d = d.charAt(0).toUpperCase() + d.slice(1);
+  $('date').textContent = `${d} · ${now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}`;
+}
+
+// ---------- Usuários do Admin (banco de dados) ----------
+let perfil = null, usuarios = [], uEditando = null, uSenhaDe = null, uBusy = false;
+$('nav-users').innerHTML = svg(ICONS.users) + '<span class="name">Usuários</span>';
+$('nav-users').title = 'Usuários do Admin';
+$('u-new').innerHTML = svg(UI.plus) + 'Novo usuário';
+$('ue-save').innerHTML = svg(UI.check) + 'Salvar';
+$('up-save').innerHTML = svg(UI.key) + 'Trocar senha';
+$('b-logout').innerHTML = svg(UI.logout);
+$('b-logout').onclick = () => { if (confirm('Sair do Admin?')) post({type:'logout'}); };
+
+const fmtData = (s) => { if (!s) return 'nunca'; const d = new Date(s); return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'}); };
+function openUsers(){
+  if (userMode || !perfil || perfil.papel !== 'master') return;
+  $('users-status').className = 'status-line'; $('users-status').textContent = 'Carregando…';
+  $('users-body').innerHTML = '<div class="vp-loading" style="position:static;padding:30px"><div class="spinner"></div></div>';
+  showModal('m-users'); post({type:'usrList'});
+}
+$('nav-users').onclick = openUsers;
+function renderUsers(){
+  $('users-body').innerHTML = usuarios.map(u => {
+    const eu = perfil && u.id === perfil.id;
+    return `<div class="u-row ${u.ativo ? '' : 'off'}">
+      <div class="u-av">${esc((u.nome || u.usuario).charAt(0).toUpperCase())}</div>
+      <div class="u-info"><b>${esc(u.nome)}
+        <span class="tag ${u.papel === 'master' ? 'master' : 'adm'}">${u.papel === 'master' ? 'Master' : 'Administrador'}</span>
+        ${u.ativo ? '' : '<span class="tag off">Bloqueado</span>'}${eu ? '<span class="tag eu">Você</span>' : ''}</b>
+        <span>@${esc(u.usuario)} · último acesso: ${esc(fmtData(u.ultimo_acesso))}</span></div>
+      <button class="icon-btn" title="Editar" data-u-ed="${esc(u.id)}">${svg(UI.edit)}</button>
+      <button class="icon-btn" title="Trocar senha" data-u-pw="${esc(u.id)}">${svg(UI.key)}</button>
+      ${eu ? '' : `<button class="icon-btn" title="${u.ativo ? 'Bloquear acesso' : 'Desbloquear acesso'}" data-u-bl="${esc(u.id)}">${svg(u.ativo ? UI.ban : UI.unlock)}</button>
+      <button class="icon-btn" title="Excluir" data-u-del="${esc(u.id)}">${svg(UI.trash)}</button>`}
+    </div>`; }).join('') || '<div class="sub">Nenhum usuário.</div>';
+  const byId = (id) => usuarios.find(u => u.id === id);
+  $('users-body').querySelectorAll('[data-u-ed]').forEach(b => b.onclick = () => openUserEdit(byId(b.dataset.uEd)));
+  $('users-body').querySelectorAll('[data-u-pw]').forEach(b => b.onclick = () => openUserPass(byId(b.dataset.uPw)));
+  $('users-body').querySelectorAll('[data-u-bl]').forEach(b => b.onclick = () => {
+    const u = byId(b.dataset.uBl);
+    if (u.ativo && !confirm(`Bloquear o acesso de ${u.nome} ao Admin?`)) return;
+    userAction({acao:'atualizar', id:u.id, ativo:!u.ativo}, 'users-status', u.ativo ? 'Acesso bloqueado' : 'Acesso desbloqueado');
+  });
+  $('users-body').querySelectorAll('[data-u-del]').forEach(b => b.onclick = () => {
+    const u = byId(b.dataset.uDel);
+    if (!confirm(`Excluir definitivamente o usuário ${u.nome} (@${u.usuario})? Esta ação não pode ser desfeita.`)) return;
+    userAction({acao:'excluir', id:u.id}, 'users-status', 'Usuário excluído');
+  });
+}
+function openUserEdit(u){
+  uEditando = u || null;
+  $('ue-eyebrow').textContent = u ? 'Editar usuário' : 'Novo usuário';
+  $('ue-title').textContent = u ? u.nome : 'Adicionar usuário';
+  $('ue-nome').value = u ? u.nome : '';
+  $('ue-usuario').value = u ? u.usuario : ''; $('ue-usuario').disabled = !!u;
+  $('ue-hint').style.display = u ? 'none' : '';
+  $('ue-papel').value = u ? u.papel : 'administrador';
+  $('ue-papel').disabled = !!(u && perfil && u.id === perfil.id);
+  $('ue-senhas').style.display = u ? 'none' : '';
+  $('ue-senha').value = $('ue-senha2').value = '';
+  $('ue-status').className = 'status-line'; $('ue-status').textContent = '';
+  showModal('m-uedit'); setTimeout(() => $('ue-nome').focus(), 50);
+}
+$('u-new').onclick = () => openUserEdit(null);
+$('ue-save').onclick = () => {
+  const st = $('ue-status'); st.className = 'status-line err';
+  const nome = $('ue-nome').value.trim();
+  if (!nome){ st.textContent = 'Informe o nome.'; $('ue-nome').focus(); return; }
+  if (uEditando){
+    userAction({acao:'atualizar', id:uEditando.id, nome, papel:$('ue-papel').value}, 'ue-status', 'Usuário atualizado', 'm-uedit');
+    return;
+  }
+  const usuario = $('ue-usuario').value.trim().toLowerCase();
+  if (!/^[a-z0-9._-]{3,32}$/.test(usuario)){ st.textContent = 'Usuário inválido: 3 a 32 letras minúsculas, números, ponto, hífen ou sublinhado.'; $('ue-usuario').focus(); return; }
+  const s1 = $('ue-senha').value, s2 = $('ue-senha2').value;
+  if (s1.length < 8){ st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; $('ue-senha').focus(); return; }
+  if (s1 !== s2){ st.textContent = 'As senhas não conferem.'; $('ue-senha2').focus(); return; }
+  userAction({acao:'criar', usuario, nome, papel:$('ue-papel').value, senha:s1}, 'ue-status', 'Usuário criado', 'm-uedit');
+};
+function openUserPass(u){
+  uSenhaDe = u;
+  $('up-title').textContent = perfil && u.id === perfil.id ? 'Trocar minha senha' : 'Trocar senha de ' + u.nome;
+  $('up-senha').value = $('up-senha2').value = '';
+  $('up-status').className = 'status-line'; $('up-status').textContent = '';
+  showModal('m-upass'); setTimeout(() => $('up-senha').focus(), 50);
+}
+$('up-save').onclick = () => {
+  const st = $('up-status'); st.className = 'status-line err';
+  const s1 = $('up-senha').value, s2 = $('up-senha2').value;
+  if (s1.length < 8){ st.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; $('up-senha').focus(); return; }
+  if (s1 !== s2){ st.textContent = 'As senhas não conferem.'; $('up-senha2').focus(); return; }
+  userAction({acao:'senha', id:uSenhaDe.id, senha:s1}, 'up-status', 'Senha alterada', 'm-upass');
+};
+let uPend = null;
+function userAction(pedido, statusId, okMsg, fecharModal){
+  if (uBusy) return;
+  uBusy = true; uPend = {statusId, okMsg, fecharModal};
+  $(statusId).className = 'status-line'; $(statusId).textContent = 'Salvando no banco de dados…';
+  post(Object.assign({type:'usrAction'}, pedido));
+}
+
+// ---------- Login do Admin ----------
+let loginBusy = false;
+function showLogin(){
+  $('login').className = '';
+  setTimeout(() => $('l-user').focus(), 50);
+}
+function hideLogin(){
+  $('login').classList.add('hide');
+  $('l-pass').value = '';
+  setTimeout(() => { $('login').style.display = 'none'; }, 300);
+}
+$('l-go').innerHTML = svg(UI.lock) + 'Entrar';
+$('l-eye').innerHTML = svg(UI.eye);
+$('l-foot').innerHTML = svg(UI.shield) + 'Área restrita à administração do launcher';
+$('l-eye').onclick = () => {
+  const p = $('l-pass'); p.type = p.type === 'password' ? 'text' : 'password';
+  $('l-eye').title = p.type === 'password' ? 'Mostrar senha' : 'Ocultar senha'; p.focus();
+};
+$('login-form').onsubmit = (e) => {
+  e.preventDefault();
+  if (loginBusy) return;
+  const user = $('l-user').value.trim(), pass = $('l-pass').value;
+  if (!user){ $('l-user').focus(); return; }
+  if (!pass){ $('l-pass').focus(); return; }
+  loginBusy = true; $('l-go').disabled = true; $('l-msg').textContent = '';
+  $('l-go').innerHTML = '<span class="spinner" style="width:18px;height:18px;border-width:2px;margin:0"></span>Verificando…';
+  post({type:'login', user, pass});
+};
+
+// ---------- Mensagens do .exe ----------
+function onHost(m){
+  if (m.type === 'needLogin'){
+    if (m.saiu){
+      // saiu do Admin: fecha tudo e volta para a tela de login
+      document.querySelectorAll('.modal-bg.show').forEach(x => closeModal(x.id));
+      open.clear(); active = null; perfil = null; document.body.classList.remove('is-master');
+      $('login').style.display = ''; render();
+    }
+    showLogin();
+  } else if (m.type === 'loginResult'){
+    loginBusy = false; $('l-go').disabled = false; $('l-go').innerHTML = svg(UI.lock) + 'Entrar';
+    if (m.ok){ perfil = m.perfil; hideLogin(); }
+    else {
+      $('l-msg').textContent = m.message || 'Usuário ou senha incorretos.';
+      $('l-pass').value = ''; $('l-pass').focus();
+      const c = $('login-card'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+    }
+  } else if (m.type === 'config'){
+    if (m.modo === 'usuario') hideLogin();
+    sistemas = (m.sistemas || []).filter(s => s && s.id && s.nome);
+    userMode = m.modo === 'usuario';
+    document.body.classList.toggle('user-mode', userMode);
+    versaoAtual = m.exportado || '';
+    $('foot-version').textContent = m.exportado ? `Versão de ${m.exportado}` : '';
+    if (m.pub) pub = m.pub;
+    if (m.perfil) perfil = m.perfil;
+    document.body.classList.toggle('is-master', !!(perfil && perfil.papel === 'master'));
+    userName = m.user || ''; renderBrand(!!m.customLogo); tick(); render();
+    if (m.atualizado) toast(`Launcher atualizado para a versão de ${m.exportado}`, 5000);
+    if (m.listaOffline) toast('Sem conexão com o banco de dados: mostrando a última lista salva neste computador.', 6000);
+  } else if (m.type === 'exported'){
+    exporting = false;
+    if (m.ok) toast(`Instalador salvo com ${m.count} sistema(s)${m.comAtualizacao ? '' : ' (sem atualização automática: configure o GitHub)'}: ${m.path}`, 7000);
+    else if (!m.cancelled) toast('Não foi possível exportar: ' + (m.error || 'erro desconhecido'), 6000);
+  } else if (m.type === 'usrList'){
+    if (m.ok){ usuarios = m.usuarios || []; renderUsers(); $('users-status').textContent = `${usuarios.length} usuário(s)`; }
+    else { $('users-body').innerHTML = ''; $('users-status').className = 'status-line err'; $('users-status').textContent = m.error; }
+  } else if (m.type === 'usrResult'){
+    uBusy = false;
+    const p = uPend; uPend = null; if (!p) return;
+    if (m.ok){
+      if (p.fecharModal) closeModal(p.fecharModal);
+      toast(p.okMsg);
+      post({type:'usrList'});
+    } else { $(p.statusId).className = 'status-line err'; $(p.statusId).textContent = m.error; }
+  } else if (m.type === 'pubProgress'){
+    $('x-status').className = 'status-line'; $('x-status').textContent = m.text;
+  } else if (m.type === 'published'){
+    publishing = false;
+    if (m.ok){
+      pub.ultima = m.rotulo;
+      $('x-status').className = 'status-line ok';
+      $('x-status').textContent = `Publicado! Versão de ${m.rotulo} com ${m.count} sistema(s). A equipe será avisada em até 5 minutos.`;
+      toast('Atualização publicada para a equipe', 4000);
+    } else {
+      $('x-status').className = 'status-line err'; $('x-status').textContent = m.error || 'Erro desconhecido';
+    }
+    renderExport();
+  } else if (m.type === 'pubResult'){
+    $('p-test').disabled = $('p-save').disabled = false;
+    if (m.pub) pub = m.pub;
+    $('p-status').className = 'status-line ' + (m.ok ? 'ok' : 'err');
+    $('p-status').textContent = m.message;
+    if (m.ok && pub.temToken){ $('p-token').value = ''; $('p-token-hint').textContent = 'Token salvo. Deixe em branco para mantê-lo.'; }
+  } else if (m.type === 'update'){
+    if (!updating) showUpdate(m);
+  } else if (m.type === 'updateProgress'){
+    $('ub-pct').style.width = m.pct + '%';
+    if (m.installing) $('ub-text').innerHTML = '<b>Instalando e reiniciando o launcher…</b>';
+    else $('ub-text').innerHTML = `<b>Baixando a atualização… ${m.pct}%</b> Pode continuar usando os sistemas.`;
+  } else if (m.type === 'updateError'){
+    updating = false;
+    $('update-bar').classList.remove('busy');
+    $('ub-text').innerHTML = `<b>Não foi possível atualizar.</b> ${esc(m.message)}`;
+    $('ub-go').textContent = 'Tentar de novo';
+  } else if (m.type === 'state'){
+    const st = open.get(m.id); if (!st) return;
+    Object.assign(st, m); if (m.id === active) render();
+  } else if (m.type === 'saved' && !m.ok){
+    toast('Não foi possível salvar: ' + (m.error || 'erro desconhecido'));
+  } else if (m.type === 'error'){
+    open.delete(m.id); if (active === m.id) active = null; render();
+    toast('Não foi possível abrir o sistema.');
+  }
+}
+
+// ---------- Ponte da versão web (navegador) ----------
+// Faz o mesmo que o programa do Windows faz por baixo da tela, falando direto com o banco (Supabase).
+// Toda a segurança continua no servidor: login do Supabase, regras RLS e a função gerenciar-usuarios.
+const Web = (() => {
+  const SB = 'https://qepbkwbmxdvejzhwgovw.supabase.co';
+  const CHAVE = 'sb_publishable_DVtgaDa3z7kFDY5ctyyyWw_Az_iJ7mB';   // chave pública do projeto
+  const DOMINIO = 'cmharmonia.app';
+  const CHAVE_SESSAO = 'cmh-admin-sessao';                      // só nesta aba; some ao fechar o navegador
+  let sess = null, perfilW = null, busy = false, falhas = 0, bloqAte = 0;
+  const emit = (m) => setTimeout(() => onHost(m), 0);
+  const falha = (status, msg, raw) => Object.assign(new Error(msg), {status, raw: raw || ''});
+
+  async function api(method, path, body, autenticar = true){
+    const h = {apikey: CHAVE, 'Content-Type': 'application/json'};
+    if (autenticar){ await garantirSessao(); h.Authorization = 'Bearer ' + sess.access_token; }
+    let r;
+    try { r = await fetch(SB + path, {method, headers: h, body: body === undefined ? undefined : JSON.stringify(body), cache: 'no-store'}); }
+    catch { throw falha(0, 'Sem conexão com o banco de dados. Verifique a internet.'); }
+    const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch {}
+    if (!r.ok) throw falha(r.status, (d && (d.error_description || d.msg || d.message || d.error)) || ('Erro ' + r.status), t);
+    return d;
+  }
+  function guardar(d){
+    sess = {access_token: d.access_token, refresh_token: d.refresh_token, uid: d.user && d.user.id || (sess && sess.uid), expira: Date.now() + d.expires_in * 1000};
+    sessionStorage.setItem(CHAVE_SESSAO, JSON.stringify(sess));
+  }
+  async function garantirSessao(){
+    if (!sess) throw falha(401, 'Sessão encerrada. Entre novamente.');
+    if (Date.now() > sess.expira - 90000){
+      try { guardar(await api('POST', '/auth/v1/token?grant_type=refresh_token', {refresh_token: sess.refresh_token}, false)); }
+      catch { sair(); throw falha(401, 'Sua sessão expirou. Entre novamente.'); }
+    }
+  }
+  function sair(){
+    const t = sess; sess = null; perfilW = null; sessionStorage.removeItem(CHAVE_SESSAO);
+    if (t) fetch(SB + '/auth/v1/logout', {method: 'POST', headers: {apikey: CHAVE, Authorization: 'Bearer ' + t.access_token}}).catch(() => {});
+  }
+  function caiu(e){ if (e.status === 401 && !sess) emit({type: 'needLogin', saiu: true}); }
+
+  async function carregarPerfil(){
+    const l = await api('GET', '/rest/v1/usuarios?select=id,usuario,nome,papel,ativo&id=eq.' + encodeURIComponent(sess.uid));
+    return l && l.length === 1 ? l[0] : null;
+  }
+  async function enviarConfig(){
+    const lista = await api('GET', '/rest/v1/sistemas?select=id,nome,descricao,url,icone,cor&order=ordem.asc');
+    emit({type: 'config', modo: 'admin', web: true, sistemas: lista || [], perfil: perfilW, user: ''});
+  }
+
+  async function login(user, pass){
+    if (busy) return;
+    const r = {type: 'loginResult'};
+    if (Date.now() < bloqAte){ r.ok = false; r.message = `Muitas tentativas. Aguarde ${Math.ceil((bloqAte - Date.now()) / 1000)} segundos.`; emit(r); return; }
+    busy = true;
+    try {
+      const u = (user || '').trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,32}$/.test(u) || !pass) throw falha(400, 'Usuário ou senha incorretos.');
+      let d;
+      try { d = await api('POST', '/auth/v1/token?grant_type=password', {email: u + '@' + DOMINIO, password: pass}, false); }
+      catch (e){
+        if (/banned/i.test(e.raw)) e.message = 'Este usuário está bloqueado. Fale com o administrador master.';
+        else if (e.status === 400) e.message = 'Usuário ou senha incorretos.';
+        else if (e.status === 429) e.message = 'Muitas tentativas de login. Aguarde alguns minutos.';
+        throw e;
+      }
+      guardar(d);
+      const p = await carregarPerfil();
+      if (!p || !p.ativo){ sair(); throw falha(403, 'Este usuário não tem acesso ao Admin.'); }
+      perfilW = p; falhas = 0;
+      api('POST', '/rest/v1/rpc/registrar_acesso', {}).catch(() => {});
+      emit({type: 'loginResult', ok: true, perfil: p});
+      await enviarConfig();
+    } catch (e){
+      r.ok = false; r.message = e.message;
+      if (e.status === 400){
+        falhas++;
+        if (falhas >= 5){ const s = 30 * (falhas - 4); bloqAte = Date.now() + s * 1000; r.message += ` Muitas tentativas: aguarde ${s} segundos.`; }
+      }
+      emit(r);
+    } finally { busy = false; }
+  }
+
+  async function iniciar(){
+    try { sess = JSON.parse(sessionStorage.getItem(CHAVE_SESSAO) || 'null'); } catch { sess = null; }
+    if (!sess){ emit({type: 'needLogin'}); return; }
+    try {
+      const p = await carregarPerfil();
+      if (!p || !p.ativo){ sair(); emit({type: 'needLogin'}); return; }
+      perfilW = p;
+      emit({type: 'loginResult', ok: true, perfil: p});
+      await enviarConfig();
+    } catch { sair(); emit({type: 'needLogin'}); }
+  }
+
+  async function recebe(m){
+    try {
+      switch (m.type){
+        case 'login': await login(m.user, m.pass); break;
+        case 'logout': sair(); emit({type: 'needLogin', saiu: true}); break;
+        case 'save':
+          await api('POST', '/rest/v1/rpc/salvar_sistemas', {lista: m.sistemas});
+          emit({type: 'saved', ok: true});
+          break;
+        case 'usrList':
+          emit({type: 'usrList', ok: true, usuarios: await api('GET', '/rest/v1/usuarios?select=id,usuario,nome,papel,ativo,criado_em,ultimo_acesso&order=nome.asc') || []});
+          break;
+        case 'usrAction': {
+          const {type, ...pedido} = m;
+          await api('POST', '/functions/v1/gerenciar-usuarios', pedido);
+          emit({type: 'usrResult', ok: true, acao: m.acao});
+          break;
+        }
+        // abrir/fechar/navegar sistemas, área de exibição etc.: não se aplicam no navegador
+      }
+    } catch (e){
+      if (m.type === 'save') emit({type: 'saved', ok: false, error: e.message});
+      else if (m.type === 'usrList') emit({type: 'usrList', ok: false, error: e.message});
+      else if (m.type === 'usrAction') emit({type: 'usrResult', ok: false, error: e.message, acao: m.acao});
+      caiu(e);
+    }
+  }
+  return {iniciar, recebe};
+})();
+
+renderStatic(); renderBrand(false); tick(); setInterval(tick, 20000);
+if (host){
+  host.addEventListener('message', e => onHost(e.data));
+  post({type:'ready'});
+} else if (webMode){
+  document.body.classList.add('web-mode');
+  document.title = 'Centro Médico Harmonia — Admin';
+  document.querySelector('.page-head .sub').textContent = 'Acesse e organize os sistemas da clínica de qualquer computador, com segurança.';
+  document.querySelector('.hero p').textContent = 'Versão web do Admin: cada sistema abre em uma nova aba do navegador. As alterações aqui valem também para o Admin do Windows.';
+  Web.iniciar();
+} else {
+  // Pré-visualização fora do .exe (?usuario mostra o modo da equipe)
+  onHost({type:'needLogin'});
+  onHost({type:'config', user:'equipe', modo: location.search.includes('usuario') ? 'usuario' : 'admin', exportado:'14/12/2026 10:30', sistemas:[
+    {id:'fichas',nome:'Fichas de Frequência',descricao:'Criação, impressão e controle das fichas de atendimento.',url:'https://fichas.exemplo.com.br',icone:'clipboard',cor:'verde'},
+    {id:'agenda',nome:'Agenda',descricao:'Marcação de consultas e organização dos horários da equipe.',url:'',icone:'calendar',cor:'azul'},
+    {id:'prontuario',nome:'Prontuário',descricao:'Histórico clínico e evolução dos pacientes.',url:'',icone:'stethoscope',cor:'marinho'}]});
+}
+</script>
+</body>
+</html>
